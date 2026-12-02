@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .bg {
+            position: fixed;
+            inset: 0;
+            background-color: #000;
+            z-index: -2;
+        }
+        #error404 {
+            position: relative;
+            top: -5px;
+            left: -5px;
+            width: calc(100% + 10px);
+            height: calc(100% + 10px);
+            padding: 25px;
+            box-sizing: border-box;
+            color: #ffffff;
+            transform-origin: top left;
+        }
+        .bg404 {
+            position: absolute;
+            inset: 0;
+            background-color: #121212;
+            border: 5px solid grey;
+            box-sizing: border-box;
+            z-index: -1;
+        }
+    </style>
+    <title id="title">Error response</title>
+</head>
+<body>
+    <div class="bg"></div>
+    <div id="error404">
+        <div class="bg404"></div>
+        <h1>Error response</h1>
+        <p>Error code: 404</p>
+        <p>Message: File not found.</p>
+        <p>Error code explanation: 404 - Nothing matches the given URI.</p>
+    </div>
+    <script>
+        const title = document.getElementById("title");
+        const div404 = document.getElementById("error404");
+        const sleep = (ms) =>
+            new Promise(resolve => setTimeout(resolve, ms));
+        let x404 = 0;
+        let y404 = 0;
+        let r404 = 0;
+        const easeInOutQuad = t =>
+            t < 0.5
+                ? 2 * t * t
+                : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        function animate(from, to, duration, update, easing = easeInOutQuad) {
+            return new Promise(resolve => {
+                const startTime = performance.now();
+                function frame(now) {
+                    const progress = Math.min(
+                        (now - startTime) / duration,
+                        1
+                    );
+                    const eased = easing(progress);
+                    update(from + (to - from) * eased);
+                    if (progress < 1) {
+                        requestAnimationFrame(frame);
+                    } else {
+                        resolve();
+                    }
+                }
+                requestAnimationFrame(frame);
+            });
+        }
+        function updatePosition() {
+            div404.style.transform =
+                `translate(${x404}px, ${y404}px) rotate(${r404}deg)`;
+        }
+        async function start() {
+            await sleep(10000);
+            title.textContent = "the darkness has awakened";
+            await animate(0, 45, 500, value => {
+                r404 = value;
+                updatePosition();
+            });
+            await animate(45, 35, 250, value => {
+                r404 = value;
+                updatePosition();
+            });
+            await animate(35, 45, 250, value => {
+                r404 = value;
+                updatePosition();
+            });
+            const startX = x404;
+            const startY = y404;
+            const startR = r404;
+            const duration = 1200;
+            const startTime = performance.now();
+            function fall(now) {
+                const progress = Math.min(
+                    (now - startTime) / duration,
+                    1
+                );
+                const eased = progress * progress;
+                x404 = startX + (640 - startX) * eased;
+                y404 = startY + (1600 - startY) * eased;
+                r404 = startR + (125 - startR) * eased;
+                updatePosition();
+                if (progress < 1) {
+                    requestAnimationFrame(fall);
+                }
+            }
+            requestAnimationFrame(fall);
+        }
+        start();
+    </script>
+</body>
+</html>

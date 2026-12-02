@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holden's Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiny5&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #000;
+            background-image: url('assets/matrix.gif');
+            background-size: 768px 512px;
+            background-repeat: repeat;
+            image-rendering: pixelated;
+        }
+        .title {
+            text-align: center;
+            font-size: 96pt;
+            font-family: 'Tiny5', sans-serif;
+            font-weight: 400;
+            -webkit-text-stroke: 4px #0f0;
+            color: #060;
+        }
+        .cart {
+            
+        }
+        .products {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 35px;
+            width: 100%;
+        }
+        .product {
+            width: 300px;
+            height: 522px;
+            background-color: #000;
+            border-radius: 20px;
+            border: 1px solid #0f0;
+            display: grid;
+            grid-template-rows: 1fr auto auto 1fr;
+            justify-items: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            padding: 10px;
+            overflow: hidden;
+        }
+        .product-name {
+            grid-row: 1;
+            align-self: start;
+            text-align: center;
+            font-size: 26pt;
+            font-family: 'Tiny5', sans-serif;
+            font-weight: 400;
+            line-height: 1.2;
+            margin: 10px 0;
+            color: #0f0;
+            overflow-wrap: anywhere;
+            max-width: 100%;
+        }
+        .product img {
+            grid-row: 2;
+            width: 250px;
+            height: 200px;
+            max-width: 100%;
+            object-fit: contain;
+        }
+        .product-price {
+            grid-row: 3;
+            text-align: center;
+            font-size: 20pt;
+            font-family: 'Tiny5', sans-serif;
+            font-weight: 400;
+            color: #0f0;
+            line-height: 1.2;
+            margin: 10px 0;
+        }
+        .cart-controls {
+            grid-row: 4;
+            align-self: end;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding-top: 10px;
+            box-sizing: border-box;
+            gap: 10px;
+        }
+        .colour-picker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 5px;
+        }
+        .cart-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 5px;
+        }
+        .cart-controls button {
+            border: 1px solid #0f0;
+            background-color: #000;
+            font-family: 'Tiny5', sans-serif;
+            color: #0f0;
+            padding: 6px;
+            cursor: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            font-size: 24px;
+        }
+        .cart-controls button.lowered {
+            background-color: #0f0;
+            color: #000;
+            transition: none;
+        }
+        .cart-controls input {
+            width: 55px;
+            box-sizing: border-box;
+            border: 1px solid #0f0;
+            background-color: #000;
+            font-family: 'Tiny5', sans-serif;
+            font-size: 24pt;
+            text-align: center;
+            color: #0f0;
+        }
+        .cart-controls input:focus,
+        button:focus {
+            outline: none;
+        }
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+        .colour-name {
+            text-align: center;
+            font-size: 20pt;
+            font-family: 'Tiny5', sans-serif;
+            font-weight: 400;
+            color: #0f0;
+            line-height: 1.2;
+            margin: 10px 0;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <img id="cursor" src="assets/buy.gif" alt="">
+    <button id="unknown"
+        onclick="window.location.href='secret.html?pass=3645';"
+        style="cursor: none; display: inline;">
+        <img alt="?" src="assets/unknown-image.png">
+    </button>
+    <script>
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.transform =
+                `translate3d(${e.clientX - 16}px, ${e.clientY - 16}px, 0)`;
+        });
+        document.addEventListener('mouseover', (e) => {
+            cursor.style.display =
+                (e.target.closest('button') ||
+                 e.target.closest('.cart-controls button'))
+                ? 'block'
+                : 'none';
+        });
+        document.addEventListener('mouseout', (e) => {
+            if (!e.relatedTarget) {
+                cursor.style.display = 'none';
+            }
+        });
+    </script>
+    <p class="title">Holden's Feet</p>
+    <button class="cart"><img src="assets/cart.png"></button>
+    <div class="products" id="products"></div>
+    <script>
+        if (window.localStorage.getItem('ultimate_haxxor_passkey') === '800012721478000') {
+            document.getElementById("unknown").style.display = 'none';
+        }
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            document.body.style.backgroundPosition =
+                `0px ${scrollY * 0.75}px`;
+            document.querySelector('.title').style.transform =
+                `translateY(${scrollY * 0.25}px)`;
+        });
+        async function loadProducts() {
+            const products = document.querySelector('#products');
+            if (!products) return;
+            try {
+                const response = await fetch('products.txt');
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+                const text = await response.text();
+                const lines = text.split(/\r?\n/).filter(line => line.trim());
+                for (const line of lines) {
+                    const segments = line.split("\\");
+                    const [name, imagePath, price, max] = [segments[0], segments[1], segments[2], segments[3]];
+                    const colours = segments.slice(4)
+                    if (window.localStorage.getItem('ultimate_haxxor_passkey') !== '800012721478000') {
+                        const index = colours.indexOf('Ultimate Haxxor');
+                        if (index !== -1) {
+                            colours.splice(index, 1);
+                        }
+                    }
+                    if (window.localStorage.getItem('vesselDestroyed') !== "Hello. Have some respect and don't spoil the game. It's impossible to have mysteries nowadays, because of nosy people like you. Please keep all of this between us. If you post it online, I won't make any more secrets. No one will be impressed, and it will be your fault!") {
+                        const index = colours.indexOf('7 Sunsets');
+                        if (index !== -1) {
+                            colours.splice(index, 1);
+                        }
+                    }
+                    const product = document.createElement('div');
+                    product.className = 'product';
+                    const title = document.createElement('p');
+                    title.className = 'product-name';
+                    title.textContent = name;
+                    const img = document.createElement('img');
+                    img.src = imagePath;
+                    img.alt = name;
+                    img.onerror = () => {
+                        img.onerror = null;
+                        img.src = "assets/unknown-image.png";
+                    };
+                    const cost = document.createElement('p');
+                    cost.className = 'product-price';
+                    cost.textContent = price;
+                    const quantity = document.createElement('input');
+                    quantity.type = 'number';
+                    quantity.name = 'quantity';
+                    quantity.min = 1;
+                    quantity.max = Math.max(1, Number(max) || 1);
+                    quantity.value = 1;
+                    const cart = document.createElement('div');
+                    cart.className = 'cart-controls';
+                    const button = document.createElement('button');
+                    button.textContent = 'Add to cart';
+                    button.addEventListener('click', () => {
+                        const amount = Math.max(
+                            1,
+                            Math.min(
+                                quantity.max,
+                                Number(quantity.value) || 1
+                            )
+                        );
+                        quantity.value = amount;
+                        console.log('Added to cart:', name, amount);
+                        button.classList.add('lowered');
+                        setTimeout(() => {
+                            button.classList.remove('lowered');
+                        }, 1);
+                    });
+                    var colourId = 0;
+                    const colourName = document.createElement('p');
+                    colourName.textContent = colours[colourId];
+                    colourName.className = 'colour-name';
+                    const colourLeft = document.createElement('button');
+                    colourLeft.textContent = '⬅';
+                    colourLeft.addEventListener('click', () => {
+                        colourLeft.classList.add('lowered');
+                        if (colourId >= 1) {
+                            colourId -= 1
+                        } else {
+                            colourId = colours.length - 1
+                        }
+                        colourName.textContent = colours[colourId];
+                        setTimeout(() => {
+                            colourLeft.classList.remove('lowered');
+                        }, 1);
+                    });
+                    const colourRight = document.createElement('button');
+                    colourRight.textContent = '➡';
+                    colourRight.addEventListener('click', () => {
+                        colourRight.classList.add('lowered');
+                        if (colourId >= colours.length - 1) {
+                            colourId = 0
+                        } else {
+                            colourId += 1
+                        }
+                        colourName.textContent = colours[colourId];
+                        setTimeout(() => {
+                            colourRight.classList.remove('lowered');
+                        }, 1);
+                    });
+                    const colourPicker = document.createElement('div');
+                    colourPicker.className = 'colour-picker';
+                    colourPicker.append(
+                        colourLeft,
+                        colourName,
+                        colourRight
+                    );
+                    const cartButtons = document.createElement('div');
+                    cartButtons.className = 'cart-buttons';
+                    cartButtons.append(
+                        quantity,
+                        button
+                    );
+                    cart.append(
+                        colourPicker,
+                        cartButtons
+                    );
+                    product.append(
+                        title,
+                        img,
+                        cost,
+                        cart
+                    );
+                    products.appendChild(product);
+                }
+            } catch (error) {
+                console.error('Failed to load products:', error);
+                products.textContent = 'Failed to load products.';
+            }
+        }
+        loadProducts();
+    </script>
+</body>
+</html>

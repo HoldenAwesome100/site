@@ -184,7 +184,9 @@
         });
     </script>
     <p class="title">Holden's Shop</p>
-    <button class="cart"><img src="assets/cart.png" style="background-color: transparent; border: none;"></button>
+    <button class="cart" style="background-color: transparent; border: none; padding: 0; cursor: pointer;">
+        <img src="assets/cart.png" alt="Cart" style="display: block;">
+    </button>
     <div class="products" id="products"></div>
     <script>
         if (window.localStorage.getItem('ultimate_haxxor_passkey') === '800012721478000') {
